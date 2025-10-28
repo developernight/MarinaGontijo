@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Submarina</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      height: 100%;
+      font-family: Arial, sans-serif;
+      color: white;
+    }
+
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: -1;
+    }
+
+    .conteudo {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 50px;
+    }
+
+h1 {
+  font-size: 3em;
+  margin-bottom: 20px;
+  color: #ff92b6;
+  text-shadow: 0 0 10px #fff;
+  transition: transform 0.4s ease, text-shadow 0.4s ease, color 0.4s ease;
+  cursor: default;
+}
+
+h1:hover {
+  transform: scale(1.05);
+  text-shadow: 0 0 20px #ffd6e8, 0 0 40px #ffb6d6;
+  color: #ffc2d9;
+}
+
+    p {
+      font-size: 1.2em;
+      margin-bottom: 30px;
+      color: #f8d3e8;
+    }
+
+img {
+  width: 250px;
+  border-radius: 20px;
+  margin: 15px;
+  box-shadow: 0 4px 10px rgba(255, 255, 255, 0.4);
+  transition: transform 0.4s ease, box-shadow 0.4s ease;
+}
+
+img:hover {
+  transform: scale(1.08);
+  box-shadow: 0 8px 20px rgba(255, 192, 203, 0.7);
+}
+    
+
+    button {
+      background-color: #ff92b6;
+      border: none;
+      color: white;
+      padding: 15px 30px;
+      font-size: 1em;
+      border-radius: 8px;
+      cursor: pointer;
+      animation: pulse 1.5s infinite;
+    }
+
+    button:hover {
+      background-color: #d35b89;
+    }
+    
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+.letra-com-brilho {
+  position: relative;
+  display: inline-block;
+  font-weight: bold;
+  font-size: 1.5em;
+  color: #f8d3e8;
+  background-image: linear-gradient(
+    120deg,
+    #f8d3e8 0%,
+    #ffffff 20%,
+    #f8d3e8 40%,
+    #f8d3e8 100%
+  );
+  background-size: 200% auto;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: brilho-letra 2.5s infinite linear;
+}
+
+@keyframes brilho-letra {
+  0% {
+    background-position: 200% center;
+  }
+  100% {
+    background-position: -200% center;
+  }
+}
+
+.cora {
+  position: absolute;
+  font-size: 20px;
+  color: #ff5fa2;
+  pointer-events: none;
+  animation: coraFlutua 1s ease-out forwards;
+  opacity: 0.8;
+}
+
+@keyframes coraFlutua {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-50px) scale(1.5);
+    opacity: 0;
+  }
+}
+
+
+  </style>
+</head>
+<body>
+
+  <script>
+  document.addEventListener("mousemove", function (e) {
+    const cora = document.createElement("div");
+    cora.classList.add("cora");
+    cora.style.left = `${e.clientX}px`;
+    cora.style.top = `${e.clientY}px`;
+    cora.innerText = "💖";
+    document.body.appendChild(cora);
+
+    setTimeout(() => {
+      cora.remove();
+    }, 1000);
+  });
+</script>
+
+
+  <canvas id="canvas"></canvas>
+
+  <div class="conteudo">
+    <h1>Marina Gontijo</h1>
+    <img src="m.jpg" alt="Imagem Homenageada"/>
+    <img src="m2.jpg" alt=""/>
+    <img src="m3.jpg" alt=""/>
+    <p><span class="letra-com-brilho">Pra vc ver q nao sou tao ruim</span></p>
+    <p>surfista e inteligente</p>
+
+    <audio id="music" src="The Walters -- I Love You So [NwFVSclD_uc].mp3" autoplay loop></audio>
+    <button onclick="document.getElementById('music').play()">Tocar Música</button>
+  </div>
+
+  <script>
+  const canvas = document.getElementById("canvas");
+  const ctx = canvas.getContext("2d");
+
+  let stars = [];
+  const numStars = 300;
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+
+  window.addEventListener("resize", resize);
+  resize();
+
+  function createStars() {
+    stars = [];
+    for (let i = 0; i < numStars; i++) {
+      stars.push({
+        x: (Math.random() - 0.5) * canvas.width,
+        y: (Math.random() - 0.5) * canvas.height,
+        z: Math.random() * canvas.width
+      });
+    }
+  }
+
+  function drawStars() {
+    ctx.fillStyle = "#000";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    const cx = canvas.width / 2;
+    const cy = canvas.height / 2;
+
+    for (let star of stars) {
+      star.z -= 2;
+      if (star.z <= 0) {
+        star.z = canvas.width;
+        star.x = (Math.random() - 0.5) * canvas.width;
+        star.y = (Math.random() - 0.5) * canvas.height;
+      }
+
+      const k = 128 / star.z;
+      const px = star.x * k + cx;
+      const py = star.y * k + cy;
+
+      if (px >= 0 && px < canvas.width && py >= 0 && py < canvas.height) {
+        const size = (1 - star.z / canvas.width) * 3;
+        ctx.beginPath();
+        ctx.arc(px, py, size, 0, Math.PI * 2);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+      }
+    }
+
+    requestAnimationFrame(drawStars);
+  }
+
+  createStars();
+  drawStars();
+</script>
+
+</body>
+</html>
